@@ -245,17 +245,13 @@ def sqli():
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
-        # Intentionally vulnerable: unsafe SQL string formatting for lab demonstration.
-        query = (
-            "SELECT username, role FROM users "
-            f"WHERE username = '{username}' AND password = '{password}'"
-        )
+        query = "SELECT username, role FROM users WHERE username = ? AND password = ?"
         log_event("sql_login_attempt", f"username={username}")
 
         with sqlite3.connect(DB_PATH) as conn:
             cur = conn.cursor()
             try:
-                rows = cur.execute(query).fetchall()
+                rows = cur.execute(query, (username, password)).fetchall()
                 result = "Login succeeded." if rows else "Login failed."
             except sqlite3.Error as error:
                 result = f"SQL error: {error}"
@@ -263,7 +259,7 @@ def sqli():
     return render_template(
         "sqli_login.html",
         result=result,
-        query=query,
+        query="Parameterized query used. Raw SQL with user input is not displayed after remediation.",
         rows=rows,
         username=username,
     )

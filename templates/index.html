@@ -7,8 +7,8 @@
     <p class="section-label">Goal 3 baseline</p>
     <h1>Deploy the vulnerable web application on VM1</h1>
     <p>
-      A simple Flask target for red-team and blue-team lab exercises. VM3 can attack it,
-      VM2 can monitor it, and later goals can patch and re-test it.
+      A simple Flask target for red-team and blue-team lab exercises. This version keeps
+      the original routes available while showing the Goal 9 remediation results.
     </p>
   </div>
   <div class="target-card">
@@ -51,19 +51,19 @@
 <section class="feature-grid">
   <a class="feature-card" href="/upload">
     <h2>File Upload</h2>
-    <p>Weak validation allows risky files to be uploaded and served back publicly.</p>
+    <p>Safe extensions are allowlisted, stored names are randomized, and downloads are attachments.</p>
   </a>
   <a class="feature-card" href="/xss">
     <h2>Reflected XSS</h2>
-    <p>User input is intentionally reflected into the response without safe output encoding.</p>
+    <p>User input is displayed with Jinja escaping so payloads render as text.</p>
   </a>
   <a class="feature-card" href="/command">
     <h2>Command Injection</h2>
-    <p>User input is concatenated into a shell command and executed with shell=True.</p>
+    <p>Targets are validated as IP addresses and ping runs without a shell.</p>
   </a>
   <a class="feature-card" href="/sqli">
     <h2>SQL Injection</h2>
-    <p>Optional SQLite login demo uses unsafe SQL string formatting.</p>
+    <p>Optional SQLite login demo uses parameterized queries.</p>
   </a>
 </section>
 
@@ -81,22 +81,22 @@
       <tr>
         <td>Insecure File Upload</td>
         <td>/upload</td>
-        <td>Ready for lab testing</td>
+        <td>Remediated</td>
       </tr>
       <tr>
         <td>Reflected XSS</td>
         <td>/xss</td>
-        <td>Ready for lab testing</td>
+        <td>Remediated</td>
       </tr>
       <tr>
         <td>OS Command Injection</td>
         <td>/command</td>
-        <td>Ready for lab testing</td>
+        <td>Remediated</td>
       </tr>
       <tr>
         <td>SQL Injection</td>
         <td>/sqli</td>
-        <td>Optional demo included</td>
+        <td>Remediated</td>
       </tr>
     </tbody>
   </table>

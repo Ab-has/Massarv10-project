@@ -6,7 +6,7 @@
   <p class="section-label">Intentionally vulnerable</p>
   <h1>SQL Injection Login Demo</h1>
   <p>
-    This optional page uses SQLite and intentionally unsafe SQL string formatting.
+    This optional page now uses SQLite parameterized queries after remediation.
   </p>
 
   <form action="/sqli" method="post" class="lab-form">
@@ -22,7 +22,7 @@
   {% if result %}
     <div class="evidence-box">
       <h2>{{ result }}</h2>
-      <p><strong>SQL query used:</strong></p>
+      <p><strong>Query evidence:</strong></p>
       <pre>{{ query }}</pre>
       {% if rows %}
         <p><strong>Returned rows:</strong></p>
