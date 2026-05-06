@@ -6,8 +6,7 @@
   <p class="section-label">Intentionally vulnerable</p>
   <h1>File Upload Vulnerability</h1>
   <p>
-    This page uses weak validation and stores uploaded files in a web-accessible folder
-    for controlled lab testing.
+    This page now accepts only safe demo file types and stores uploaded files with randomized names.
   </p>
 
   <form action="/upload" method="post" enctype="multipart/form-data" class="lab-form">
@@ -17,8 +16,9 @@
   </form>
 
   <div class="evidence-box">
-    <h2>Weak allowed extension list</h2>
+    <h2>Allowed extension list</h2>
     <p>{{ allowed_extensions | join(", ") }}</p>
+    <p>Maximum upload size: 2 MB</p>
   </div>
 </section>
 {% endblock %}

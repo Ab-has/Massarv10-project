@@ -1,26 +1,32 @@
 import os
 import sqlite3
 import subprocess
+import uuid
 from datetime import datetime
+from pathlib import Path
 
-from flask import Flask, render_template, request, send_from_directory
+from flask import abort, Flask, render_template, request, send_from_directory
+from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.utils import secure_filename
 
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
-DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "vulnapp.db")
-LOG_PATH = os.path.join(BASE_DIR, "vulnapp.log")
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_DIR = BASE_DIR / "uploads"
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "vulnapp.db"
+LOG_PATH = BASE_DIR / "vulnapp.log"
 
-ALLOWED_WEAK_EXTENSIONS = {".txt", ".html", ".php", ".phtml", ".sh"}
+ALLOWED_EXTENSIONS = {"txt", "png", "jpg", "jpeg", "pdf"}
+MAX_UPLOAD_SIZE = 2 * 1024 * 1024
 
 app = Flask(__name__)
 app.config["UPLOAD_FOLDER"] = UPLOAD_DIR
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_SIZE
 
 
 def ensure_directories():
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-    os.makedirs(DATA_DIR, exist_ok=True)
+    UPLOAD_DIR.mkdir(exist_ok=True)
+    DATA_DIR.mkdir(exist_ok=True)
 
 
 def log_event(event_type, user_input=""):
@@ -34,6 +40,23 @@ def log_event(event_type, user_input=""):
     )
     with open(LOG_PATH, "a", encoding="utf-8") as log_file:
         log_file.write(line)
+
+
+def allowed_file(filename):
+    if "." not in filename:
+        return False
+    extension = filename.rsplit(".", 1)[1].lower()
+    return extension in ALLOWED_EXTENSIONS
+
+
+def safe_random_filename(original_filename):
+    cleaned = secure_filename(original_filename)
+    if "." not in cleaned:
+        raise ValueError("Invalid filename")
+    extension = cleaned.rsplit(".", 1)[1].lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        raise ValueError("File type not allowed")
+    return f"{uuid.uuid4().hex}.{extension}"
 
 
 def init_db():
@@ -88,42 +111,71 @@ def upload():
                 filename="",
                 public_url="",
                 upload_dir=UPLOAD_DIR,
-            )
+            ), 400
 
         filename = uploaded_file.filename
-        _, extension = os.path.splitext(filename.lower())
         log_event("file_upload_attempt", filename)
 
-        # Intentionally vulnerable: weak extension checks and no secure_filename().
-        if extension not in ALLOWED_WEAK_EXTENSIONS:
+        if not allowed_file(filename):
             return render_template(
                 "upload_result.html",
                 success=False,
-                message="Weak validation rejected this extension for the demo list.",
+                message="File type rejected. Allowed types: txt, png, jpg, jpeg, pdf.",
                 filename=filename,
                 public_url="",
                 upload_dir=UPLOAD_DIR,
-            )
+            ), 400
 
-        save_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        try:
+            stored_name = safe_random_filename(filename)
+        except ValueError:
+            return render_template(
+                "upload_result.html",
+                success=False,
+                message="Invalid filename.",
+                filename=filename,
+                public_url="",
+                upload_dir=UPLOAD_DIR,
+            ), 400
+
+        save_path = UPLOAD_DIR / stored_name
         uploaded_file.save(save_path)
-        log_event("file_uploaded", filename)
+        log_event("file_uploaded", f"original={filename} stored={stored_name}")
         return render_template(
             "upload_result.html",
             success=True,
-            message="File uploaded with intentionally weak validation.",
-            filename=filename,
-            public_url=f"/uploads/{filename}",
+            message="File uploaded successfully.",
+            filename=stored_name,
+            public_url=f"/uploads/{stored_name}",
             upload_dir=UPLOAD_DIR,
         )
 
-    return render_template("upload.html", allowed_extensions=sorted(ALLOWED_WEAK_EXTENSIONS))
+    return render_template("upload.html", allowed_extensions=sorted(ALLOWED_EXTENSIONS))
 
 
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
-    log_event("uploaded_file_requested", filename)
-    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+    safe_name = secure_filename(filename)
+    file_path = (UPLOAD_DIR / safe_name).resolve()
+    uploads_root = UPLOAD_DIR.resolve()
+
+    if not safe_name or uploads_root not in file_path.parents or not file_path.exists():
+        abort(404)
+
+    log_event("uploaded_file_requested", safe_name)
+    return send_from_directory(UPLOAD_DIR, safe_name, as_attachment=True)
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_large_upload(error):
+    return render_template(
+        "upload_result.html",
+        success=False,
+        message="File too large. Maximum upload size is 2 MB.",
+        filename="",
+        public_url="",
+        upload_dir=UPLOAD_DIR,
+    ), 413
 
 
 @app.route("/xss", methods=["GET", "POST"])
