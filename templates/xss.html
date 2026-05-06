@@ -6,7 +6,7 @@
   <p class="section-label">Intentionally vulnerable</p>
   <h1>Reflected XSS Vulnerability</h1>
   <p>
-    This page reflects submitted input into the HTML response without proper output encoding.
+    This page now displays submitted input as escaped text after remediation.
   </p>
 
   <form action="/xss" method="post" class="lab-form">
@@ -18,7 +18,7 @@
   <div class="evidence-box">
     <h2>Raw reflected input</h2>
     <div class="reflected-output">
-      {{ reflected_value | safe }}
+      {{ reflected_value }}
     </div>
   </div>
 </section>

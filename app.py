@@ -180,9 +180,8 @@ def handle_large_upload(error):
 
 @app.route("/xss", methods=["GET", "POST"])
 def xss():
-    reflected_value = ""
-    if request.method == "POST":
-        reflected_value = request.form.get("message", "")
+    reflected_value = request.values.get("message", "")
+    if reflected_value:
         log_event("xss_submission", reflected_value)
     return render_template("xss.html", reflected_value=reflected_value)
 
