@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection Result{% endblock %}
+
+{% block content %}
+<section class="content-band">
+  <p class="section-label">SQLi evidence</p>
+  <h1>{{ result }}</h1>
+  <p><strong>SQL query used:</strong></p>
+  <pre>{{ query }}</pre>
+</section>
+{% endblock %}

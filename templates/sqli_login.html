@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection Demo{% endblock %}
+
+{% block content %}
+<section class="content-band">
+  <p class="section-label">Intentionally vulnerable</p>
+  <h1>SQL Injection Login Demo</h1>
+  <p>
+    This optional page uses SQLite and intentionally unsafe SQL string formatting.
+  </p>
+
+  <form action="/sqli" method="post" class="lab-form">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ username or 'admin' }}">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="text" value="admin123">
+
+    <button type="submit">Login</button>
+  </form>
+
+  {% if result %}
+    <div class="evidence-box">
+      <h2>{{ result }}</h2>
+      <p><strong>SQL query used:</strong></p>
+      <pre>{{ query }}</pre>
+      {% if rows %}
+        <p><strong>Returned rows:</strong></p>
+        <ul>
+          {% for row in rows %}
+            <li>{{ row[0] }} - {{ row[1] }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="evidence-box">
+    <h2>Demo users</h2>
+    <p>admin / admin123 / admin</p>
+    <p>student / student123 / user</p>
+  </div>
+</section>
+{% endblock %}

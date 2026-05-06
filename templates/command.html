@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Command Injection{% endblock %}
+
+{% block content %}
+<section class="content-band">
+  <p class="section-label">Intentionally vulnerable</p>
+  <h1>OS Command Injection Vulnerability</h1>
+  <p>
+    This page concatenates user input into a shell command. Keep it inside the host-only lab.
+  </p>
+
+  <form action="/command" method="post" class="lab-form">
+    <label for="target">IP address or hostname</label>
+    <input id="target" name="target" type="text" value="127.0.0.1">
+    <button type="submit">Run ping</button>
+  </form>
+</section>
+{% endblock %}

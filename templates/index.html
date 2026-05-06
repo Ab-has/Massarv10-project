@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Goal 3 Vulnerable Web App{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="section-label">Goal 3 baseline</p>
+    <h1>Deploy the vulnerable web application on VM1</h1>
+    <p>
+      A simple Flask target for red-team and blue-team lab exercises. VM3 can attack it,
+      VM2 can monitor it, and later goals can patch and re-test it.
+    </p>
+  </div>
+  <div class="target-card">
+    <span>VM1 Target</span>
+    <strong>192.168.88.130:5000</strong>
+    <small>Expected URL: http://192.168.88.130:5000</small>
+  </div>
+</section>
+
+<section class="content-band">
+  <h2>Lab Network</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>VM</th>
+        <th>Role</th>
+        <th>IP Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>VM1</td>
+        <td>Target / Vulnerable Web App</td>
+        <td>192.168.88.130</td>
+      </tr>
+      <tr>
+        <td>VM2</td>
+        <td>SIEM / Log Collection</td>
+        <td>192.168.88.131</td>
+      </tr>
+      <tr>
+        <td>VM3</td>
+        <td>Attacker</td>
+        <td>192.168.88.132</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="feature-grid">
+  <a class="feature-card" href="/upload">
+    <h2>File Upload</h2>
+    <p>Weak validation allows risky files to be uploaded and served back publicly.</p>
+  </a>
+  <a class="feature-card" href="/xss">
+    <h2>Reflected XSS</h2>
+    <p>User input is intentionally reflected into the response without safe output encoding.</p>
+  </a>
+  <a class="feature-card" href="/command">
+    <h2>Command Injection</h2>
+    <p>User input is concatenated into a shell command and executed with shell=True.</p>
+  </a>
+  <a class="feature-card" href="/sqli">
+    <h2>SQL Injection</h2>
+    <p>Optional SQLite login demo uses unsafe SQL string formatting.</p>
+  </a>
+</section>
+
+<section class="content-band">
+  <h2>Feature Status</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Route</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Insecure File Upload</td>
+        <td>/upload</td>
+        <td>Ready for lab testing</td>
+      </tr>
+      <tr>
+        <td>Reflected XSS</td>
+        <td>/xss</td>
+        <td>Ready for lab testing</td>
+      </tr>
+      <tr>
+        <td>OS Command Injection</td>
+        <td>/command</td>
+        <td>Ready for lab testing</td>
+      </tr>
+      <tr>
+        <td>SQL Injection</td>
+        <td>/sqli</td>
+        <td>Optional demo included</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+{% endblock %}

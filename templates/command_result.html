@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Command Result{% endblock %}
+
+{% block content %}
+<section class="content-band">
+  <p class="section-label">Command evidence</p>
+  <h1>Command Execution Result</h1>
+
+  <div class="evidence-box">
+    <p><strong>Full command executed:</strong></p>
+    <pre>{{ command_text }}</pre>
+    <p><strong>Return code:</strong> {{ return_code }}</p>
+  </div>
+
+  <div class="evidence-box">
+    <h2>Command output</h2>
+    <pre>{{ output }}</pre>
+  </div>
+
+  <p><a class="button-link" href="/command">Back to command page</a></p>
+</section>
+{% endblock %}

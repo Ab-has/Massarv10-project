@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Red/Blue Vulnerable Web App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Red/Blue Vulnerable Web App</a>
+      <nav>
+        <a href="/upload">Upload</a>
+        <a href="/xss">XSS</a>
+        <a href="/command">Command</a>
+        <a href="/sqli">SQLi</a>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <section class="warning">
+        <strong>Controlled lab only.</strong>
+        This application is intentionally insecure and must stay on the host-only VMware lab network.
+      </section>
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

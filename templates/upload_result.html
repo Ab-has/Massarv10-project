@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Upload Result{% endblock %}
+
+{% block content %}
+<section class="content-band">
+  <p class="section-label">Upload evidence</p>
+  <h1>{{ "Upload complete" if success else "Upload not saved" }}</h1>
+  <p>{{ message }}</p>
+
+  <div class="evidence-box">
+    <p><strong>Uploaded filename:</strong> {{ filename or "None" }}</p>
+    <p><strong>Upload directory:</strong> {{ upload_dir }}</p>
+    {% if public_url %}
+      <p><strong>Public link:</strong> <a href="{{ public_url }}">{{ public_url }}</a></p>
+    {% endif %}
+  </div>
+
+  <p><a class="button-link" href="/upload">Back to upload page</a></p>
+</section>
+{% endblock %}

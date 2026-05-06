@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+preview-server.*.log
+data/*.db
+uploads/*
+!uploads/.gitkeep
+!data/.gitkeep

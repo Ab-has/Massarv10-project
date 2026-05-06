@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Reflected XSS{% endblock %}
+
+{% block content %}
+<section class="content-band">
+  <p class="section-label">Intentionally vulnerable</p>
+  <h1>Reflected XSS Vulnerability</h1>
+  <p>
+    This page reflects submitted input into the HTML response without proper output encoding.
+  </p>
+
+  <form action="/xss" method="post" class="lab-form">
+    <label for="message">Message</label>
+    <input id="message" name="message" type="text" placeholder="<script>alert('xss')</script>">
+    <button type="submit">Reflect input</button>
+  </form>
+
+  <div class="evidence-box">
+    <h2>Raw reflected input</h2>
+    <div class="reflected-output">
+      {{ reflected_value | safe }}
+    </div>
+  </div>
+</section>
+{% endblock %}
