@@ -8,3 +8,4 @@ data/*.db
 uploads/*
 !uploads/.gitkeep
 !data/.gitkeep
+.env
