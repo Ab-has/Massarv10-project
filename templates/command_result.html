@@ -10,6 +10,9 @@
     <p><strong>Full command executed:</strong></p>
     <pre>{{ command_text }}</pre>
     <p><strong>Return code:</strong> {{ return_code }}</p>
+    {% if error %}
+      <p><strong>Error:</strong> {{ error }}</p>
+    {% endif %}
   </div>
 
   <div class="evidence-box">

@@ -1,3 +1,4 @@
+import ipaddress
 import os
 import sqlite3
 import subprocess
@@ -189,23 +190,47 @@ def xss():
 @app.route("/command", methods=["GET", "POST"])
 def command():
     if request.method == "POST":
-        target = request.form.get("target", "")
-        # Intentionally vulnerable: user input is concatenated into a shell command.
-        command_text = f"ping -c 2 {target}"
+        target = request.form.get("target", "").strip()
         log_event("command_execution", target)
-        completed = subprocess.run(
-            command_text,
-            shell=True,
-            capture_output=True,
-            text=True,
-            timeout=15,
-        )
+
+        try:
+            ipaddress.ip_address(target)
+        except ValueError:
+            return render_template(
+                "command_result.html",
+                command_text="Rejected",
+                output="",
+                return_code="N/A",
+                error="Invalid input. Only valid IP addresses are allowed after remediation.",
+            ), 400
+
+        executed_command = ["ping", "-c", "2", target]
+        command_text = " ".join(executed_command)
+
+        try:
+            completed = subprocess.run(
+                executed_command,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return render_template(
+                "command_result.html",
+                command_text=command_text,
+                output="",
+                return_code="N/A",
+                error="Command timed out.",
+            ), 408
+
         output = completed.stdout + completed.stderr
         return render_template(
             "command_result.html",
             command_text=command_text,
             output=output,
             return_code=completed.returncode,
+            error=None,
         )
     return render_template("command.html")
 
